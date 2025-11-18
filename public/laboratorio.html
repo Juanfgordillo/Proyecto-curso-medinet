@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Laboratorio - Medinet</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="p-4">
+  <div class="container">
+    <h3 class="mb-4">Solicitar exámenes de laboratorio</h3>
+    <form id="labForm" class="mx-auto" style="max-width:600px;">
+      <div class="mb-2">
+        <label class="form-label">Tipo de examen</label>
+        <select id="tipo" class="form-select" required>
+          <option value="">Selecciona</option>
+          <option>Hemograma completo</option>
+          <option>Química sanguínea</option>
+          <option>Prueba COVID-19</option>
+        </select>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Preferencia de fecha</label>
+        <input type="date" id="fecha" class="form-control" required>
+      </div>
+      <div class="mb-3 d-grid">
+        <button class="btn btn-success">Solicitar</button>
+      </div>
+    </form>
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    document.getElementById('labForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tipo = document.getElementById('tipo').value;
+      const fecha = document.getElementById('fecha').value;
+      document.getElementById('resultado').innerHTML = `<div class="alert alert-success">Solicitud recibida: ${tipo} para ${fecha}. Te contactaremos.</div>`;
+      // Aquí podrías enviar datos al servidor via fetch POST
+
+    });
+    
+  </script>
+</body>
+</html>

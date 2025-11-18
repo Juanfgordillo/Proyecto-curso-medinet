@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Médicos - Medinet</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="p-4">
+  <div class="container">
+    <h3 class="mb-4">Médicos Disponibles</h3>
+    <div id="listaMedicos" class="row g-3"></div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const cont = document.getElementById('listaMedicos');
+  if (!cont) return;
+
+  // 🔹 Map de ID de especialidad a nombre (en caso de que se guarde como número)
+  const mapEspecialidades = {
+    1: 'Medicina general',
+    2: 'Pediatría',
+    3: 'Cardiología',
+    4: 'Dermatología',
+    5: 'Neurología'
+  };
+
+  // 🔹 Traer médicos desde la base de datos
+  async function fetchMedicos() {
+    try {
+      const res = await fetch('http://localhost:3000/medicos');
+      if (!res.ok) throw new Error('Error al obtener médicos');
+      const data = await res.json();
+
+      // Generar estado aleatorio para cada médico y mapear especialidad
+      return data.map(u => {
+        const r = Math.random();
+        let estado = 'disponible', nota = 'Agenda normal';
+        if (r < 0.12) {
+          estado = 'vacaciones';
+          const days = 3 + Math.floor(Math.random() * 10);
+          const until = new Date(Date.now() + days * 24*60*60*1000);
+          nota = `Hasta ${until.toLocaleDateString()}`;
+        } else if (r < 0.28) {
+          estado = 'no_disponible';
+          const dias = ['Lun','Mar','Mié','Jue','Vie'];
+          nota = `No atiende ${dias[Math.floor(Math.random()*5)]} por la mañana`;
+        } else if (r < 0.45) {
+          estado = 'horario_reducido';
+          nota = 'Atiende solo 2 horas este día';
+        }
+
+        // Mapear especialidad según id o usar el nombre si ya viene como texto
+        const esp = isNaN(u.especialidad) ? u.especialidad : mapEspecialidades[u.especialidad] || 'General';
+
+        return {
+          id: u.id,
+          nombre: u.nombre,
+          especialidad: esp,
+          horario: '08:00 - 16:00',
+          estado,
+          nota
+        };
+      });
+
+    } catch (error) {
+      console.error('❌ Error al obtener médicos:', error);
+      return [];
+    }
+  }
+
+  // 🔹 Renderiza tarjetas y filtros
+  function renderMedicos(container, medicos) {
+    container.innerHTML = '';
+    const especialidades = [...new Set(medicos.map(m => m.especialidad))];
+
+    const filtro = document.createElement('div');
+    filtro.className = 'mb-3 d-flex gap-2 align-items-center';
+    filtro.innerHTML = `
+      <label class="mb-0 fw-semibold">Filtrar:</label>
+      <select id="filtroEsp" class="form-select form-select-sm w-auto">
+        <option value="todas">Todas</option>
+        ${especialidades.map(e => `<option value="${e}">${e}</option>`).join('')}
+      </select>
+      <button id="btnRefrescar" class="btn btn-sm btn-outline-secondary">Refrescar</button>
+    `;
+    container.appendChild(filtro);
+
+    const grid = document.createElement('div');
+    grid.className = 'row g-3';
+    container.appendChild(grid);
+
+    function draw(list) {
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.innerHTML = '<p>No se encontraron médicos para la selección.</p>';
+        return;
+      }
+      list.forEach(m => {
+        const col = document.createElement('div');
+        col.className = 'col-md-6';
+        const badgeClass = m.estado === 'disponible' ? 'bg-success' :
+                           m.estado === 'vacaciones' ? 'bg-warning text-dark' :
+                           'bg-secondary';
+        const disabled = m.estado !== 'disponible' ? 'disabled' : '';
+        const note = m.nota ? `<div class="text-muted small">${m.nota}</div>` : '';
+        col.innerHTML = `
+          <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h5 class="mb-1">${m.nombre}</h5>
+                  <div><strong>${m.especialidad}</strong></div>
+                  ${note}
+                </div>
+                <span class="badge ${badgeClass} rounded-pill align-self-start">
+                  ${m.estado === 'disponible' ? 'Disponible' :
+                    m.estado === 'vacaciones' ? 'De vacaciones' :
+                    m.estado === 'no_disponible' ? 'No disponible' : 'Horario reducido'}
+                </span>
+              </div>
+              <div class="mt-auto d-grid">
+                <a ${disabled ? '' : `href="solicitar_cita.html?medico=${m.id}"`} 
+                   class="btn btn-sm ${m.estado === 'disponible' ? 'btn-success' : 'btn-outline-secondary'} ${disabled}" 
+                   role="button">
+                  ${m.estado === 'disponible' ? 'Reservar cita' : 'No disponible'}
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(col);
+      });
+    }
+
+    const select = filtro.querySelector('#filtroEsp');
+    const btnRef = filtro.querySelector('#btnRefrescar');
+    select.addEventListener('change', () => {
+      const val = select.value;
+      const list = val === 'todas' ? medicos : medicos.filter(m => m.especialidad === val);
+      draw(list);
+    });
+    btnRef.addEventListener('click', async () => {
+      const nuevos = await fetchMedicos();
+      const val = select.value;
+      medicos = nuevos;
+      const list = val === 'todas' ? medicos : medicos.filter(m => m.especialidad === val);
+      draw(list);
+    });
+
+    draw(medicos);
+  }
+
+  const medicos = await fetchMedicos();
+  renderMedicos(cont, medicos);
+});
+</script>
+
+</body>
+</html>

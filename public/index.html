@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Medinet te permite agendar citas médicas de forma rápida y sencilla. Encuentra especialistas, realiza pagos y gestiona tus citas desde un solo lugar.">
+    <title>Medinet - Agenda tu Cita Médica</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<!-- Barra de navegación -->
+<nav class="navbar navbar-expand-lg bg-white shadow-sm custom-navbar">
+  <div class="container-fluid">
+
+    <!-- LOGO -->
+    <a class="navbar-brand d-flex align-items-center" href="index.html">
+      <img src="../imagenes/medinet_logo.png" alt="Logo de Medinet" class="logo-navbar me-2">
+      <span class="fw-bold text-success">MEDINET</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+            data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" 
+            aria-expanded="false" aria-label="Abrir menú de navegación">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNavDropdown">
+
+      <ul class="navbar-nav mx-auto">
+
+        <!-- Especialidades -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle fw-bold" href="#" id="institucionDropdown" 
+             role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            ESPECIALIDADES
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#" data-especialidad="pediatria">Pediatría</a></li>
+            <li><a class="dropdown-item" href="#" data-especialidad="cardiologia">Cardiología</a></li>
+            <li><a class="dropdown-item" href="#" data-especialidad="oncologia">Oncología</a></li>
+            <li><a class="dropdown-item" href="#" data-especialidad="dermatologia">Dermatología</a></li>
+          </ul>
+        </li>
+
+        <!-- Atención al paciente -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle fw-bold" href="#" id="pacienteDropdown" 
+             role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            ATENCIÓN AL PACIENTE
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="medicos.html">Citas</a></li>
+            <li><a class="dropdown-item" href="#" id="btnPagoMenu">Pagos</a></li>
+            <li><a class="dropdown-item" href="laboratorio.html">Laboratorio</a></li>
+          </ul>
+        </li>
+
+      </ul>
+
+      <!-- Botones de pago e inicio de sesión -->
+      <a href="#" id="btnPago" class="btn btn-outline-success rounded-pill fw-bold px-3">
+        REALIZAR PAGO
+      </a>
+
+      <div class="dropdown ms-3">
+        <button class="btn btn-success rounded-pill fw-bold px-3 dropdown-toggle" 
+                type="button" id="menuUsuario" data-bs-toggle="dropdown" aria-expanded="false">
+          INICIAR SESIÓN
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="menuUsuario" id="menuOpciones">
+          <li><a class="dropdown-item" href="login.html">Iniciar sesión</a></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</nav>
+
+<!-- Sección principal -->
+<section class="hero-section py-5">
+  <div class="container-fluid">
+    <div class="row align-items-center">
+
+      <div class="col-md-6 text-white">
+        <h2 class="fw-bold display-6">
+          AGENDA TU CITA MÉDICA DE FORMA <br>
+          RÁPIDA Y SENCILLA
+        </h2>
+      </div>
+
+      <div class="col-md-6 text-center">
+        <img src="../imagenes/medico.png" alt="Profesionales de la salud" class="img-fluid">
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="services-grid">
+
+  <div class="service-card green" role="button" tabindex="0" data-target="solicitar_cita.html">
+    <h3 class="service-title">Agenda Una Cita Médica</h3>
+    <div class="service-arrow">→</div>
+  </div>
+
+  <div class="service-card blue" role="button" tabindex="0" data-target="medicos.html">
+    <h3 class="service-title">Consulta Los Médicos Disponibles</h3>
+    <div class="service-arrow">→</div>
+  </div>
+
+  <div class="service-card green" role="button" tabindex="0" data-target="citas_pendientes.html">
+    <h3 class="service-title">Consulta Tus Citas Pendientes</h3>
+    <div class="service-arrow">→</div>
+  </div>
+
+  <div class="service-card blue" role="button" tabindex="0" data-target="laboratorio.html">
+    <h3 class="service-title">Agendar Exámenes De Laboratorio</h3>
+    <div class="service-arrow">→</div>
+  </div>
+
+</section>
+
+<!-- Footer -->
+<footer class="container-fluid bg-dark py-4 mt-5">
+
+  <div class="row align-items-start text-center text-md-start">
+
+    <!-- Redes -->
+    <div class="col-md-3 mb-4 mb-md-0 d-flex justify-content-center justify-content-md-start gap-3">
+
+      <a href="#" class="social-link" aria-label="Facebook">
+        <i class="bi bi-facebook fs-4 text-light"></i>
+      </a>
+
+      <a href="#" class="social-link" aria-label="Twitter">
+        <i class="bi bi-twitter fs-4 text-light"></i>
+      </a>
+
+      <a href="#" class="social-link" aria-label="Instagram">
+        <i class="bi bi-instagram fs-4 text-light"></i>
+      </a>
+
+    </div>
+
+    <!-- Contacto -->
+    <div class="col-md-5 mb-4 mb-md-0 text-light">
+      <h4 class="fw-bold mb-3">Contáctanos</h4>
+      <p class="mb-1"><i class="bi bi-geo-alt-fill me-2"></i>Calle 10 #15-23, Tuluá, Valle del Cauca</p>
+      <p class="mb-1"><i class="bi bi-envelope-fill me-2"></i>contacto@medinet.com</p>
+      <p class="mb-0"><i class="bi bi-telephone-fill me-2"></i>+57 312 345 6789</p>
+    </div>
+
+    <!-- Apps -->
+    <div class="col-md-4 mb-3 mb-md-0 d-flex flex-column flex-md-row justify-content-center justify-content-md-end gap-2">
+      <a href="#" class="btn btn-outline-light px-3 store-btn">
+        <i class="bi bi-apple"></i> App Store
+      </a>
+      <a href="#" class="btn btn-outline-light px-3 store-btn">
+        <i class="bi bi-google-play"></i> Google Play
+      </a>
+      <a href="#" class="btn btn-outline-light px-3 store-btn">
+        <i class="bi bi-phone"></i> AppGallery
+      </a>
+    </div>
+
+  </div>
+
+  <hr class="border-light my-3">
+
+  <div class="row">
+    <div class="col text-center">
+      <small class="text-light">© 2025 Medinet. Todos los derechos reservados.</small>
+    </div>
+  </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<script src="main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const btnMenu = document.getElementById("menuUsuario");
+  const menuOpciones = document.getElementById("menuOpciones");
+
+  const usuarioGuardado = localStorage.getItem("usuario");
+
+  if (usuarioGuardado) {
+    const usuario = JSON.parse(usuarioGuardado);
+    const nombre = usuario.nombre.split(" ")[0]; 
+
+    btnMenu.textContent = `👋 Hola, ${nombre}`;
+
+    let opciones = "";
+
+    if (usuario.rol === "admin") {
+      opciones += `<li><a class="dropdown-item" href="admin.html">Panel de Administración</a></li>`;
+    } else if (usuario.rol === "medico") {
+      opciones += `<li><a class="dropdown-item" href="medico.html">Panel del Médico</a></li>`;
+    } else {
+      opciones += `<li><a class="dropdown-item" href="perfil.html">Mi Perfil</a></li>`;
+    }
+
+    opciones += `
+      <li><hr class="dropdown-divider"></li>
+      <li><a class="dropdown-item text-danger" href="#" id="cerrarSesion">Cerrar sesión</a></li>
+    `;
+
+    menuOpciones.innerHTML = opciones;
+
+    document.getElementById("cerrarSesion").addEventListener("click", (e) => {
+      e.preventDefault();
+      localStorage.removeItem("usuario");
+      alert("Sesión cerrada correctamente");
+      window.location.href = "index.html";
+    });
+
+  } else {
+    menuOpciones.innerHTML = `<li><a class="dropdown-item" href="login.html">Iniciar sesión</a></li>`;
+  }
+});
+</script>
+
+</body>
+</html>

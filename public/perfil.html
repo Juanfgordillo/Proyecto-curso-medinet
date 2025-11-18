@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Perfil - Medinet</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="index.html">🏥 Medinet</a>
+      <button class="btn btn-outline-light" id="btnCerrarSesion">Cerrar sesión</button>
+    </div>
+  </nav>
+
+  <div class="container mt-5">
+    <div class="card shadow-lg border-0">
+      <div class="card-header bg-success text-white text-center">
+        <h4 class="mb-0">👤 Mi Perfil</h4>
+      </div>
+
+      <div class="card-body">
+        <div class="text-center mb-4">
+          <img src="https://cdn-icons-png.flaticon.com/512/1077/1077012.png" 
+               alt="avatar" width="120" class="rounded-circle shadow-sm mb-3">
+          <h5 id="nombreUsuario" class="fw-bold"></h5>
+          <span id="rolUsuario" class="badge bg-secondary"></span>
+        </div>
+
+        <div class="row justify-content-center">
+          <div class="col-md-6">
+            <ul class="list-group">
+              <li class="list-group-item">
+                <strong>Correo:</strong> <span id="correoUsuario"></span>
+              </li>
+              <li class="list-group-item">
+                <strong>Teléfono:</strong> <span id="telefonoUsuario"></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="text-center mt-4">
+          <a href="index.html" class="btn btn-outline-success px-4">🏠 Volver al inicio</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const usuarioGuardado = localStorage.getItem("usuario");
+    if (!usuarioGuardado) {
+      alert("⚠️ No has iniciado sesión");
+      window.location.href = "login.html";
+      return;
+    }
+
+    const usuario = JSON.parse(usuarioGuardado);
+
+    document.getElementById("nombreUsuario").textContent = usuario.nombre;
+    document.getElementById("correoUsuario").textContent = usuario.correo || "No registrado";
+    document.getElementById("telefonoUsuario").textContent = usuario.telefono || "No registrado";
+    document.getElementById("rolUsuario").textContent = usuario.rol?.toUpperCase() || "PACIENTE";
+
+    // Botón cerrar sesión
+    document.getElementById("btnCerrarSesion").addEventListener("click", () => {
+      localStorage.removeItem("usuario");
+      alert("Sesión cerrada correctamente");
+      window.location.href = "index.html";
+    });
+  });
+  </script>
+</body>
+</html>

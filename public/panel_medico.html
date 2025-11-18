@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel del Médico</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="container py-4">
+
+<h2 class="mb-4">Citas Agendadas</h2>
+
+<div class="btn-group mb-4">
+    <button class="btn btn-primary" onclick="mostrarCitas('dia')">Hoy</button>
+    <button class="btn btn-secondary" onclick="mostrarCitas('semana')">Semana</button>
+</div>
+
+<div id="listaCitas" class="card p-3">
+    <p>Selecciona una opción para ver las citas.</p>
+</div>
+
+<script>
+// Simulación de citas agendadas
+const citas = [
+    { paciente: "Juan Torres", fecha: "2025-11-17", hora: "09:00", motivo: "Control" },
+    { paciente: "Ana Pérez", fecha: "2025-11-18", hora: "11:00", motivo: "Dolor de cabeza" },
+    { paciente: "Carlos Ruiz", fecha: "2025-11-19", hora: "14:00", motivo: "Cardiología" }
+];
+
+function mostrarCitas(tipo) {
+    const hoy = new Date().toISOString().split("T")[0];
+    let filtradas = [];
+
+    if (tipo === "dia") {
+        filtradas = citas.filter(c => c.fecha === hoy);
+    } else {
+        const hoyDate = new Date(hoy);
+        filtradas = citas.filter(c => {
+            const fechaCita = new Date(c.fecha);
+            return fechaCita >= hoyDate && fechaCita <= new Date(hoyDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+        });
+    }
+
+    let html = "";
+
+    if (filtradas.length === 0) {
+        html = "<p>No hay citas disponibles.</p>";
+    } else {
+        filtradas.forEach(c => {
+            html += `
+            <div class="border p-2 mb-2">
+                <strong>Paciente:</strong> ${c.paciente} <br>
+                <strong>Fecha:</strong> ${c.fecha} <br>
+                <strong>Hora:</strong> ${c.hora} <br>
+                <strong>Motivo:</strong> ${c.motivo}
+            </div>
+            `;
+        });
+    }
+
+    document.getElementById("listaCitas").innerHTML = html;
+}
+</script>
+
+</body>
+</html>

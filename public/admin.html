@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración - Medinet</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light p-4">
+  <div class="container">
+    <h2 class="text-center mb-4">👨‍⚕️ Panel de Administración</h2>
+
+    <!-- Botones -->
+    <div class="mt-4">
+      <a href="index.html" class="btn btn-light btn-lg rounded-pill px-4">Volver a la página de inicio</a>
+    </div>
+
+    <div class="text-end mb-3">
+      <button id="btnCargar" class="btn btn-primary">Actualizar lista</button>
+      <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">Nuevo Usuario</button>
+    </div>
+
+    <!-- Tabla -->
+    <table class="table table-striped table-bordered text-center" id="tablaUsuarios">
+      <thead class="table-dark">
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Teléfono</th>
+          <th>Rol</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Modal: Nuevo usuario -->
+  <div class="modal fade" id="modalNuevoUsuario" tabindex="-1" aria-labelledby="nuevoUsuarioLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Registrar nuevo usuario</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="crearUsuarioForm">
+            <input type="number" id="cedula" class="form-control mb-2" placeholder="Cédula" required>
+            <input type="text" id="nombre" class="form-control mb-2" placeholder="Nombre completo" required>
+            <input type="email" id="correo" class="form-control mb-2" placeholder="Correo electrónico" required>
+            <input type="text" id="telefono" class="form-control mb-2" placeholder="Teléfono" required>
+            <input type="date" id="fechaNacimiento" class="form-control mb-2" required>
+            <input type="password" id="password" class="form-control mb-2" placeholder="Contraseña" required>
+            <select id="rol" class="form-select mb-2" required>
+              <option value="">Seleccionar rol</option>
+              <option value="1">Administrador</option>
+              <option value="2">Médico</option>
+              <option value="3">Paciente</option>
+            </select>
+            <div id="especialidadContainer" style="display: none;">
+              <label for="especialidad" class="form-label mt-2">Especialidad médica</label>
+              <select id="especialidad" class="form-select mb-2">
+                <option value="">Seleccionar especialidad</option>
+                <option value="1">Medicina general</option>
+                <option value="2">Pediatría</option>
+                <option value="3">Cardiología</option>
+                <option value="4">Dermatología</option>
+                <option value="5">Neurología</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Guardar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar usuario -->
+  <div class="modal fade" id="modalEditar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar Usuario</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editarUsuarioForm">
+            <input type="hidden" id="editarId">
+
+            <div class="mb-2">
+              <label>Nombre:</label>
+              <input type="text" id="editarNombre" class="form-control" required>
+            </div>
+
+            <div class="mb-2">
+              <label>Correo:</label>
+              <input type="email" id="editarCorreo" class="form-control" required>
+            </div>
+
+            <div class="mb-2">
+              <label>Teléfono:</label>
+              <input type="text" id="editarTelefono" class="form-control">
+            </div>
+
+            <div class="mb-2">
+              <label>Rol:</label>
+              <select id="editarRol" class="form-select">
+                <option value="1">Administrador</option>
+                <option value="2">Médico</option>
+                <option value="3">Paciente</option>
+              </select>
+            </div>
+
+            <div class="mb-2" id="editarEspecialidadContainer" style="display:none;">
+              <label for="editarEspecialidad">Especialidad</label>
+              <select id="editarEspecialidad" class="form-select">
+                <option value="">Seleccionar especialidad</option>
+                <option value="1">Medicina general</option>
+                <option value="2">Pediatría</option>
+                <option value="3">Cardiología</option>
+                <option value="4">Dermatología</option>
+                <option value="5">Neurología</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Guardar Cambios</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const tabla = document.querySelector("#tablaUsuarios tbody");
+const btnCargar = document.querySelector("#btnCargar");
+
+// 🧠 Cargar usuarios
+async function cargarUsuarios() {
+  tabla.innerHTML = "<tr><td colspan='6'>Cargando...</td></tr>";
+  try {
+    const res = await fetch(`http://localhost:3000/usuarios?nocache=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("Error al obtener usuarios");
+    const usuarios = await res.json();
+
+    tabla.innerHTML = "";
+    usuarios.forEach(u => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${u.id}</td>
+        <td>${u.nombre}</td>
+        <td>${u.correo}</td>
+        <td>${u.telefono || ''}</td>
+        <td>${u.rol}</td>
+        <td>
+          <button class="btn btn-warning btn-sm" 
+                  onclick="abrirModalEditar(${u.id}, '${u.nombre}', '${u.correo}', '${u.telefono || ''}', '${u.rol}', '${u.especialidad || ''}')">
+            Editar
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarUsuario(${u.id})">Eliminar</button>
+        </td>
+      `;
+      tabla.appendChild(tr);
+    });
+  } catch (error) {
+    console.error("Error al cargar usuarios:", error);
+    tabla.innerHTML = "<tr><td colspan='6'>Error al cargar usuarios</td></tr>";
+  }
+}
+
+btnCargar.addEventListener("click", cargarUsuarios);
+window.addEventListener("DOMContentLoaded", cargarUsuarios);
+
+// 🔹 Cargar especialidades desde el servidor
+async function cargarEspecialidades(selectElement) {
+  try {
+    const res = await fetch("http://localhost:3000/especialidades");
+    if (!res.ok) throw new Error("No se pudieron obtener las especialidades");
+    const data = await res.json();
+
+    selectElement.innerHTML = '<option value="">Seleccionar especialidad</option>';
+    data.forEach(e => {
+      const option = document.createElement("option");
+      option.value = e.id;
+      option.textContent = e.nombre;
+      selectElement.appendChild(option);
+    });
+  } catch (error) {
+    console.error("❌ Error al cargar especialidades:", error);
+    selectElement.innerHTML = '<option value="">Error al cargar</option>';
+  }
+}
+
+// ➕ Crear usuario
+document.getElementById("crearUsuarioForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const rol = document.getElementById("rol").value;
+  const especialidad = rol === "2" ? document.getElementById("especialidad").value : null;
+
+  const data = {
+    cedula: document.getElementById("cedula").value,
+    nombre: document.getElementById("nombre").value,
+    correo: document.getElementById("correo").value,
+    telefono: document.getElementById("telefono").value,
+    fechaNacimiento: document.getElementById("fechaNacimiento").value,
+    password: document.getElementById("password").value,
+    rol,
+    especialidad
+  };
+
+  try {
+    const res = await fetch("http://localhost:3000/registro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    alert(result.message || result.error);
+    if (res.ok) {
+      const modalNuevo = bootstrap.Modal.getInstance(document.getElementById("modalNuevoUsuario"));
+      modalNuevo.hide();
+      cargarUsuarios();
+      e.target.reset();
+      document.getElementById("especialidadContainer").style.display = "none";
+    }
+  } catch (error) {
+    console.error("Error al crear usuario:", error);
+    alert("Error al conectar con el servidor");
+  }
+});
+
+// 🔄 Mostrar/ocultar especialidad al seleccionar rol (crear usuario)
+document.getElementById("rol").addEventListener("change", async (e) => {
+  const container = document.getElementById("especialidadContainer");
+  const select = document.getElementById("especialidad");
+  if (e.target.value === "2") {
+    container.style.display = "block";
+    await cargarEspecialidades(select);
+  } else {
+    container.style.display = "none";
+    select.innerHTML = '<option value="">Seleccionar especialidad</option>';
+  }
+});
+
+// 🗑️ Eliminar usuario
+async function eliminarUsuario(id) {
+  if (!confirm("¿Seguro que deseas eliminar este usuario?")) return;
+  try {
+    const res = await fetch(`http://localhost:3000/usuarios/${id}`, { method: "DELETE" });
+    const result = await res.json();
+    alert(result.message || result.error);
+    cargarUsuarios();
+  } catch (error) {
+    console.error("Error al eliminar usuario:", error);
+    alert("Error al conectar con el servidor");
+  }
+}
+
+// ✏️ Abrir modal de edición
+async function abrirModalEditar(id, nombre, correo, telefono, rol, especialidad) {
+  document.getElementById("editarId").value = id;
+  document.getElementById("editarNombre").value = nombre;
+  document.getElementById("editarCorreo").value = correo;
+  document.getElementById("editarTelefono").value = telefono;
+  document.getElementById("editarRol").value = rol;
+
+  const espContainer = document.getElementById("editarEspecialidadContainer");
+  const espSelect = document.getElementById("editarEspecialidad");
+
+  if (rol === "2") { // Médico
+    espContainer.style.display = "block";
+    await cargarEspecialidades(espSelect);
+    espSelect.value = especialidad || "";
+  } else {
+    espContainer.style.display = "none";
+    espSelect.innerHTML = '<option value="">Seleccionar especialidad</option>';
+  }
+
+  const modal = new bootstrap.Modal(document.getElementById("modalEditar"));
+  modal.show();
+}
+
+// 💾 Guardar cambios de edición
+document.getElementById("editarUsuarioForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("editarId").value;
+  const rol = document.getElementById("editarRol").value;
+  const especialidad = rol === "2" ? document.getElementById("editarEspecialidad").value : null;
+
+  const data = {
+    nombre: document.getElementById("editarNombre").value,
+    correo: document.getElementById("editarCorreo").value,
+    telefono: document.getElementById("editarTelefono").value,
+    rol,
+    especialidad
+  };
+
+  try {
+    const res = await fetch(`http://localhost:3000/usuarios/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    if (res.ok) {
+      alert("✅ " + result.message);
+      const modal = bootstrap.Modal.getInstance(document.getElementById("modalEditar"));
+      modal.hide();
+      setTimeout(cargarUsuarios, 200);
+    } else {
+      alert(result.error || "Error al actualizar usuario");
+    }
+  } catch (error) {
+    console.error("Error al editar usuario:", error);
+    alert("Error al conectar con el servidor");
+  }
+});
+
+// 🔄 Mostrar/ocultar especialidad al cambiar rol en edición
+document.getElementById("editarRol").addEventListener("change", async (e) => {
+  const container = document.getElementById("editarEspecialidadContainer");
+  const select = document.getElementById("editarEspecialidad");
+  if (e.target.value === "2") {
+    container.style.display = "block";
+    await cargarEspecialidades(select);
+  } else {
+    container.style.display = "none";
+    select.innerHTML = '<option value="">Seleccionar especialidad</option>';
+  }
+});
+</script>
+</body>
+</html>

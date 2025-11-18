@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar cita médica</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container my-5">
+        <div class="card p-4">
+            <h3 class="mb-4">Solicitar Cita Médica</h3>
+            
+            <!-- Paso 1: Selección de especialidad -->
+            <div id="paso1" class="mb-4">
+                <h5>1. Selecciona la especialidad</h5>
+                <select class="form-select mb-3" id="especialidad" required>
+                    <option value="">Selecciona una especialidad</option>
+                    <option value="general">Medicina General</option>
+                    <option value="pediatria">Pediatría</option>
+                    <option value="cardiologia">Cardiología</option>
+                    <option value="dermatologia">Dermatología</option>
+                    <option value="oncologia">Oncología</option>
+                </select>
+            </div>
+
+            <!-- Paso 2: Selección de médico -->
+            <div id="paso2" style="display:none;" class="mb-4">
+                <h5>2. Selecciona el médico</h5>
+                <div id="listaMedicos" class="row g-3"></div>
+            </div>
+
+            <!-- Paso 3: Selección de fecha y hora -->
+            <div id="paso3" style="display:none;" class="mb-4">
+                <h5>3. Selecciona fecha y hora disponible</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" class="form-control" id="fecha" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Hora disponible</label>
+                        <select class="form-select" id="hora" required>
+                            <option value="">Selecciona una hora</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="confirmarCita()">Confirmar cita</button>
+            </div>
+
+            <!-- Confirmación -->
+            <div id="confirmacion" style="display:none;" class="alert alert-success">
+            </div>
+
+            <div class="mt-3">
+                <a href="index.html" class="btn btn-outline-secondary">Volver</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let medicoSeleccionado = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Configurar fecha mínima (hoy) y máxima (3 meses)
+            const fechaInput = document.getElementById('fecha');
+            const hoy = new Date().toISOString().split('T')[0];
+            const maxFecha = new Date();
+            maxFecha.setMonth(maxFecha.getMonth() + 3);
+            
+            fechaInput.min = hoy;
+            fechaInput.max = maxFecha.toISOString().split('T')[0];
+
+            // Mostrar médicos cuando se selecciona especialidad
+            document.getElementById('especialidad').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    buscarMedicosPorEspecialidad(e.target.value);
+                }
+            });
+
+            // Actualizar horas disponibles cuando se selecciona fecha
+            document.getElementById('fecha').addEventListener('change', () => {
+                if (medicoSeleccionado) {
+                    cargarHorasDisponibles(medicoSeleccionado, document.getElementById('fecha').value);
+                }
+            });
+        });
+
+        async function buscarMedicosPorEspecialidad(especialidad) {
+            const container = document.getElementById('listaMedicos');
+            container.innerHTML = '<div class="col-12">Cargando médicos...</div>';
+            document.getElementById('paso2').style.display = 'block';
+            document.getElementById('paso3').style.display = 'none';
+
+            try {
+                // Aquí conectarías con el backend para obtener médicos reales
+                const medicos = await simularMedicosDisponibles(especialidad);
+                mostrarMedicos(medicos);
+            } catch (error) {
+                container.innerHTML = '<div class="col-12 text-danger">Error al cargar médicos</div>';
+            }
+        }
+
+        function simularMedicosDisponibles(especialidad) {
+    // Simulación - Reemplazar con llamada real al backend
+    return new Promise(resolve => {
+        const medicos = {
+            'general': [
+                {id: 1, nombre: 'Dr. Juan Pérez', experiencia: '10 años'},
+                {id: 2, nombre: 'Dra. María López', experiencia: '8 años'}
+            ],
+            'pediatria': [
+                {id: 3, nombre: 'Dra. Ana Torres', experiencia: '15 años'},
+                {id: 4, nombre: 'Dr. Carlos Ruiz', experiencia: '12 años'}
+            ],
+            'cardiologia': [
+                {id: 5, nombre: 'Dr. Luis Martínez', experiencia: '18 años'},
+                {id: 6, nombre: 'Dra. Sofía Rincón', experiencia: '11 años'}
+            ],
+            'dermatologia': [
+                {id: 7, nombre: 'Dra. Camila Herrera', experiencia: '9 años'},
+                {id: 8, nombre: 'Dr. Andrés Salazar', experiencia: '7 años'}
+            ],
+            'oncologia': [
+                {id: 9, nombre: 'Dr. Pedro González', experiencia: '20 años'},
+                {id: 10, nombre: 'Dra. Natalia Muñoz', experiencia: '14 años'}
+            ]
+        };
+
+        setTimeout(() => resolve(medicos[especialidad] || []), 500);
+    });
+}
+
+
+        function mostrarMedicos(medicos) {
+            const container = document.getElementById('listaMedicos');
+            container.innerHTML = '';
+
+            if (medicos.length === 0) {
+                container.innerHTML = '<div class="col-12">No hay médicos disponibles para esta especialidad</div>';
+                return;
+            }
+
+            medicos.forEach(medico => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 mb-3';
+                // id en la tarjeta para marcarla al seleccionar
+                col.innerHTML = `
+                    <div class="card h-100" id="med-card-${medico.id}">
+                        <div class="card-body">
+                            <h5 class="card-title">${medico.nombre}</h5>
+                            <p class="card-text">Experiencia: ${medico.experiencia}</p>
+                            <button class="btn btn-primary btn-seleccionar" data-id="${medico.id}" onclick="seleccionarMedico(${medico.id}, '${medico.nombre}')">
+                                Seleccionar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        function seleccionarMedico(id, nombre) {
+            medicoSeleccionado = { id, nombre };
+
+            // Actualizar botones y estilos para indicar selección
+            document.querySelectorAll('.btn-seleccionar').forEach(btn => {
+                const bid = btn.dataset.id;
+                const card = document.getElementById(`med-card-${bid}`);
+                if (String(bid) === String(id)) {
+                    btn.textContent = 'Seleccionado';
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-success');
+                    btn.disabled = true;
+                    if (card) {
+                        card.classList.add('border-3', 'border-success');
+                    }
+                } else {
+                    btn.textContent = 'Seleccionar';
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-primary');
+                    btn.disabled = false;
+                    if (card) {
+                        card.classList.remove('border-3', 'border-success');
+                    }
+                }
+            });
+
+            // Mostrar paso 3 y resetear fecha/hora
+            document.getElementById('paso3').style.display = 'block';
+            document.getElementById('fecha').value = '';
+            document.getElementById('hora').innerHTML = '<option value="">Selecciona una hora</option>';
+        }
+// ...existing code...
+        async function cargarHorasDisponibles(medico, fecha) {
+            const horaSelect = document.getElementById('hora');
+            horaSelect.innerHTML = '<option value="">Cargando horarios...</option>';
+
+            try {
+                // Aquí conectarías con el backend para obtener horarios reales disponibles
+                const horarios = await simularHorariosDisponibles(medico.id, fecha);
+                horaSelect.innerHTML = '<option value="">Selecciona una hora</option>';
+                horarios.forEach(hora => {
+                    const option = document.createElement('option');
+                    option.value = hora;
+                    option.textContent = hora;
+                    horaSelect.appendChild(option);
+                });
+            } catch (error) {
+                horaSelect.innerHTML = '<option value="">Error al cargar horarios</option>';
+            }
+        }
+
+        function simularHorariosDisponibles(medicoId, fecha) {
+            // Simulación - Reemplazar con llamada real al backend
+            return new Promise(resolve => {
+                const horarios = [];
+                for (let i = 8; i <= 16; i++) {
+                    if (Math.random() > 0.3) { // Simular algunos horarios ocupados
+                        horarios.push(`${i.toString().padStart(2, '0')}:00`);
+                    }
+                }
+                setTimeout(() => resolve(horarios), 500);
+            });
+        }
+
+        function confirmarCita() {
+            const fecha = document.getElementById('fecha').value;
+            const hora = document.getElementById('hora').value;
+            const especialidad = document.getElementById('especialidad').value;
+
+            if (!fecha || !hora) {
+                alert('Por favor selecciona fecha y hora');
+                return;
+            }
+
+            const confirmacion = document.getElementById('confirmacion');
+            confirmacion.style.display = 'block';
+            confirmacion.innerHTML = `
+                <h4>¡Cita agendada con éxito!</h4>
+                <p><strong>Médico:</strong> ${medicoSeleccionado.nombre}</p>
+                <p><strong>Especialidad:</strong> ${especialidad}</p>
+                <p><strong>Fecha:</strong> ${fecha}</p>
+                <p><strong>Hora:</strong> ${hora}</p>
+                <hr>
+                <a href="citas_pendientes.html" class="btn btn-primary">Ver mis citas</a>
+            `;
+
+            // Ocultar pasos anteriores
+            document.getElementById('paso1').style.display = 'none';
+            document.getElementById('paso2').style.display = 'none';
+            document.getElementById('paso3').style.display = 'none';
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
